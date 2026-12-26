@@ -1,0 +1,1 @@
+{"type": "module", "private": true, "name": "record-miners", "scripts": {"test": "node --test */test/*.test.mjs"}}

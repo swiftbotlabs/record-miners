@@ -1,0 +1,75 @@
+{
+ "cases": [
+  {
+   "route": "/v1/rate",
+   "query": "What is the current USD/EUR mid-market exchange rate?",
+   "must": [
+    "^1 USD is 0\\.\\d+ EUR",
+    "mid-market"
+   ]
+  },
+  {
+   "route": "/v1/rate",
+   "query": "USD/SEK on 3 March 2024?",
+   "must": [
+    "10\\.35",
+    "1 March 2024"
+   ]
+  },
+  {
+   "route": "/v1/rate",
+   "query": "Is the euro above 5 dollars?",
+   "must": [
+    "^No"
+   ]
+  },
+  {
+   "route": "/v1/rate",
+   "query": "How many Swedish kronor per dollar?",
+   "must": [
+    "^1 USD is \\d"
+   ]
+  },
+  {
+   "route": "/v1/convert",
+   "query": "How much is 100 US dollars in EUR right now?",
+   "must": [
+    "^100 USD is \\d+\\.\\d\\d EUR"
+   ]
+  },
+  {
+   "route": "/v1/convert",
+   "query": "What were 1,000 Canadian dollars worth in US dollars on 5 January 2023?",
+   "must": [
+    "740\\.50 USD"
+   ]
+  },
+  {
+   "route": "/v1/convert",
+   "query": "A bank gave me 60 EUR for 100 USD. Fair?",
+   "must": [
+    "less than the market value",
+    "expensive rate"
+   ]
+  },
+  {
+   "route": "/v1/rate",
+   "query": "What is the weather?",
+   "must": [
+    "No currency was named"
+   ],
+   "status": "bad_input"
+  }
+ ],
+ "changed": [
+  {
+   "route": "/v1/rate",
+   "query": "USD/SEK on 3 March 2024?",
+   "from": "10.3531",
+   "to": "19.3531",
+   "must": [
+    "19\\.35"
+   ]
+  }
+ ]
+}

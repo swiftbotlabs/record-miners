@@ -1,0 +1,59 @@
+{
+ "cases": [
+  {
+   "route": "/v1/price",
+   "query": "What is the current price of BTC in US dollars?",
+   "must": [
+    "^Bitcoin \\(BTC\\) trades at \\$[\\d,.]+ now"
+   ]
+  },
+  {
+   "route": "/v1/price",
+   "query": "What was Bitcoin worth on 1 July 2025?",
+   "must": [
+    "107,173\\.21"
+   ]
+  },
+  {
+   "route": "/v1/price",
+   "query": "Is bitcoin above 5 million dollars?",
+   "must": [
+    "BTC"
+   ]
+  },
+  {
+   "route": "/v1/price",
+   "query": "BTC vs ETH price now",
+   "must": [
+    "Bitcoin \\$",
+    "Ethereum \\$"
+   ]
+  },
+  {
+   "route": "/v1/price",
+   "query": "What is the price of Marzipan Coin?",
+   "must": [
+    "No coin called"
+   ],
+   "status": "not_found"
+  },
+  {
+   "route": "/v1/price",
+   "query": "how much is 0.25 btc worth",
+   "must": [
+    "0\\.25 BTC is worth"
+   ]
+  }
+ ],
+ "changed": [
+  {
+   "route": "/v1/price",
+   "query": "What was Bitcoin worth on 1 July 2025?",
+   "from": "107173.205",
+   "to": "207173.205",
+   "must": [
+    "207,173"
+   ]
+  }
+ ]
+}

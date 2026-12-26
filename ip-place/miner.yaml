@@ -1,0 +1,111 @@
+version: '1'
+kind: miner
+slug: ip-place
+protocol: generic
+name: 'IP Place: where an IP address is, whose network it is on, and how sure that is'
+description: Country, region, city and coordinates of an IPv4 or IPv6 address from two independent location sources,
+  with the network that announces it from routing data. When the sources disagree the reply says so and gives both.
+  Private, reserved and documentation addresses are named as such, public resolvers that are announced from many
+  cities are not pinned to one, and a host name is resolved first. A language model may complete the answer from
+  what was read. A wording that adds a figure found neither in the record nor in the question, or that contradicts
+  the record, is discarded for the plain sentence. details.method says which one was used.
+base_url: https://telegraph-m22-ip.swiftbotlab.workers.dev
+auth:
+  type: none
+docs:
+  website: https://telegraph-m22-ip.swiftbotlab.workers.dev
+  repository: https://github.com/swiftbotlabs/record-miners/tree/main/ip-place
+rate_limit_per_sec: 10
+cache_ttl_sec: 0
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+endpoints:
+- path: /v1/ip
+  external_path: /v1/ip
+  method: GET
+  description: Location and network of one to four IP addresses or of a host name.
+  intents:
+  - IP_GEOLOCATION_GENERAL
+  params:
+    query:
+      required:
+      - name: query
+        type: string
+        intents:
+        - '*'
+        description: 'The full question in plain language, kept word for word, with every name, number, date, address
+          or hash it holds. Example: Where is the IP address 193.0.6.139 located?'
+input_schema:
+  type: object
+  properties:
+    query:
+      type: string
+      description: The full question in plain language, word for word.
+  required:
+  - query
+output_schema:
+  type: object
+  properties:
+    ip:
+      type:
+      - string
+      - 'null'
+      description: The address located
+    country:
+      type:
+      - string
+      - 'null'
+      description: Country
+    city:
+      type:
+      - string
+      - 'null'
+      description: City
+    latitude:
+      type:
+      - number
+      - 'null'
+      description: Latitude in degrees
+    longitude:
+      type:
+      - number
+      - 'null'
+      description: Longitude in degrees
+    answer:
+      type: string
+      description: The answer in one to three plain sentences, verdict first.
+    status:
+      type: string
+      description: ok, not_found, bad_input or error
+    confidence:
+      type: number
+      description: 0 to 1
+  required:
+  - answer
+intent_mapping:
+  IP_GEOLOCATION_GENERAL:
+    endpoint: /v1/ip
+    input:
+      query:
+        from: question
+        how: The user's complete question, copied word for word from its first word to its last, with every name,
+          number, date, address, hash and stated fact. Do not shorten, summarise or rephrase it.
+    output:
+      ip:
+        path: ip
+      country:
+        path: country
+      city:
+        path: city
+      latitude:
+        path: latitude
+      longitude:
+        path: longitude
+      answer:
+        path: answer
+semantics:
+  signal_mapping:
+    confidence_field: confidence
+    reason_field: answer
+  supported_intents:
+  - IP_GEOLOCATION_GENERAL

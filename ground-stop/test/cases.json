@@ -1,0 +1,34 @@
+{
+ "cases": [
+  {
+   "route": "/v1/airport",
+   "query": "Is there an FAA ground stop at ATL?",
+   "must": [
+    "ATL"
+   ]
+  },
+  {
+   "route": "/v1/airport",
+   "query": "Is Heathrow disrupted?",
+   "must": [
+    "outside the United States"
+   ]
+  },
+  {
+   "route": "/v1/airport",
+   "query": "Is my flight UA328 on time?",
+   "must": [
+    "Which airport"
+   ],
+   "status": "bad_input"
+  },
+  {
+   "route": "/v1/airport",
+   "query": "Any ground stops in the US right now?",
+   "must": [
+    "US airport"
+   ]
+  }
+ ],
+ "changed": []
+}

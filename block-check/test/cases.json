@@ -1,0 +1,68 @@
+{
+ "cases": [
+  {
+   "route": "/v1/url",
+   "query": "Is the URL https://example.com/ safe to visit, with no phishing or malware?",
+   "must": [
+    "^Yes"
+   ]
+  },
+  {
+   "route": "/v1/url",
+   "query": "Is the URL http://malware.wicar.org/data/eicar.com safe to visit, with no phishing or malware?",
+   "must": [
+    "^No",
+    "resolver blocks"
+   ]
+  },
+  {
+   "route": "/v1/url",
+   "query": "is https://google.com@evil.example/login safe",
+   "must": [
+    "^No",
+    "@ sign"
+   ]
+  },
+  {
+   "route": "/v1/indicator",
+   "query": "Is 8.8.8.8 reported as malicious in public threat-intelligence feeds?",
+   "must": [
+    "^No\\. 8\\.8\\.8\\.8 is not reported"
+   ]
+  },
+  {
+   "route": "/v1/indicator",
+   "query": "Is 192.168.1.5 malicious?",
+   "must": [
+    "private address"
+   ]
+  },
+  {
+   "route": "/v1/indicator",
+   "query": "Check 1.10.16.7",
+   "must": [
+    "^Yes",
+    "Spamhaus DROP"
+   ]
+  },
+  {
+   "route": "/v1/url",
+   "query": "Is it safe?",
+   "must": [
+    "No link was given"
+   ],
+   "status": "bad_input"
+  }
+ ],
+ "changed": [
+  {
+   "route": "/v1/indicator",
+   "query": "Check 1.10.16.7",
+   "from": "\"cidr\":\"1.10.16.0/20\"",
+   "to": "\"cidr\":\"1.99.16.0/20\"",
+   "must": [
+    "^No"
+   ]
+  }
+ ]
+}

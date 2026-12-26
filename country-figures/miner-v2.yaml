@@ -1,0 +1,108 @@
+version: '1'
+kind: miner
+slug: country-figures
+protocol: generic
+name: 'Country Figures: unemployment, inflation, GDP and other published figures of any country'
+description: 'Published economic figures of a country or region. Yearly World Bank series since 1960, by name or
+  by series code: unemployment, inflation, GDP, GDP per person, growth, population, government debt, current account,
+  trade, exports, imports, industry, investment, remittances, savings, labour force participation and more. Yearly
+  and monthly Eurostat inflation, unemployment and growth for Europe. Monthly US inflation, unemployment, payrolls
+  and wages from the Bureau of Labor Statistics. Policy rates of the Fed, the ECB and the Bank of England, now or
+  in a past year. Gives the prior year, the change in percentage points or percent, peak and trough years and the
+  gap between countries, and says when no figure is published for the year asked. A language model may complete
+  the answer from what was read. A wording that adds a figure found neither in the record nor in the question, or
+  that contradicts the record, is discarded for the plain sentence. details.method says which one was used.'
+base_url: https://telegraph-m23-macro.swiftbotlab.workers.dev
+auth:
+  type: none
+docs:
+  website: https://telegraph-m23-macro.swiftbotlab.workers.dev
+  repository: https://github.com/swiftbotlabs/record-miners/tree/main/country-figures
+rate_limit_per_sec: 10
+cache_ttl_sec: 0
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+endpoints:
+- path: /v1/figure
+  external_path: /v1/figure
+  method: GET
+  description: A published figure for one or more countries and years, the latest release with the year before it,
+    a change, a peak or trough, a comparison, and whether a stated figure holds.
+  intents:
+  - MACRO_ECONOMIC_INDICATOR_GENERAL
+  params:
+    query:
+      required:
+      - name: query
+        type: string
+        intents:
+        - '*'
+        description: 'The full question in plain language, kept word for word, with every name, number, date, address
+          or hash it holds. Example: What was the unemployment rate in Germany in 2022?'
+input_schema:
+  type: object
+  properties:
+    query:
+      type: string
+      description: The full question in plain language, word for word.
+  required:
+  - query
+output_schema:
+  type: object
+  properties:
+    rate_pct:
+      type:
+      - number
+      - 'null'
+      description: The figure in percent, when it is a percentage
+    value:
+      type:
+      - number
+      - 'null'
+      description: The figure in its own unit
+    country:
+      type:
+      - string
+      - 'null'
+      description: Country
+    period:
+      type:
+      - string
+      - 'null'
+      description: Year or month of the figure
+    answer:
+      type: string
+      description: The answer in one to three plain sentences, verdict first.
+    status:
+      type: string
+      description: ok, not_found, bad_input or error
+    confidence:
+      type: number
+      description: 0 to 1
+  required:
+  - answer
+intent_mapping:
+  MACRO_ECONOMIC_INDICATOR_GENERAL:
+    endpoint: /v1/figure
+    input:
+      query:
+        from: question
+        how: The user's complete question, copied word for word from its first word to its last, with every name,
+          number, date, address, hash and stated fact. Do not shorten, summarise or rephrase it.
+    output:
+      rate_pct:
+        path: rate_pct
+      value:
+        path: value
+      country:
+        path: country
+      period:
+        path: period
+      answer:
+        path: answer
+semantics:
+  signal_mapping:
+    confidence_field: confidence
+    reason_field: answer
+  supported_intents:
+  - MACRO_ECONOMIC_INDICATOR_GENERAL

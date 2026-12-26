@@ -1,0 +1,133 @@
+version: '1'
+kind: miner
+slug: up-check
+protocol: generic
+name: 'Up Check: is a site or an API up now, how fast, and does it answer as it should?'
+description: 'Sends three live requests to a site or an API from Cloudflare''s edge and reports the HTTP status,
+  the median response time and how many of the three were answered. For an API it reads the body: whether it is
+  valid JSON, its top-level fields, and whether the fields, the status code or the time limit named in the question
+  hold. Uptime percentages and downtime allowances are worked out from the question''s own figures. A language model
+  may complete the answer from what was read. A wording that adds a figure found neither in the record nor in the
+  question, or that contradicts the record, is discarded for the plain sentence. details.method says which one was
+  used.'
+base_url: https://telegraph-m20-up.swiftbotlab.workers.dev
+auth:
+  type: none
+docs:
+  website: https://telegraph-m20-up.swiftbotlab.workers.dev
+  repository: https://github.com/swiftbotlabs/record-miners/tree/main/up-check
+rate_limit_per_sec: 10
+cache_ttl_sec: 0
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+endpoints:
+- path: /v1/api
+  external_path: /v1/api
+  method: GET
+  description: Status, response time, content type and JSON validity of an API endpoint, and whether named fields
+    are present.
+  intents:
+  - API_HEALTH_CHECK_GENERAL
+  params:
+    query:
+      required:
+      - name: query
+        type: string
+        intents:
+        - '*'
+        description: 'The full question in plain language, kept word for word, with every name, number, date, address
+          or hash it holds. Example: Does https://jsonplaceholder.typicode.com/todos/1 return 200 and valid JSON
+          with userId and title?'
+- path: /v1/site
+  external_path: /v1/site
+  method: GET
+  description: Whether a site is reachable now, with status and response time; uptime and downtime worked out from
+    figures given in the question.
+  intents:
+  - SERVER_UPTIME_MONITOR_GENERAL
+  params:
+    query:
+      required:
+      - name: query
+        type: string
+        intents:
+        - '*'
+        description: 'The full question in plain language, kept word for word, with every name, number, date, address
+          or hash it holds. Example: Is example.com up right now?'
+input_schema:
+  type: object
+  properties:
+    query:
+      type: string
+      description: The full question in plain language, word for word.
+  required:
+  - query
+output_schema:
+  type: object
+  properties:
+    up:
+      type:
+      - boolean
+      - 'null'
+      description: Whether the site answered without a server error
+    http_status:
+      type:
+      - integer
+      - 'null'
+      description: HTTP status of the first reply
+    latency_ms:
+      type:
+      - number
+      - 'null'
+      description: Median response time in milliseconds
+    answer:
+      type: string
+      description: The answer in one to three plain sentences, verdict first.
+    status:
+      type: string
+      description: ok, not_found, bad_input or error
+    confidence:
+      type: number
+      description: 0 to 1
+  required:
+  - answer
+intent_mapping:
+  API_HEALTH_CHECK_GENERAL:
+    endpoint: /v1/api
+    input:
+      query:
+        from: question
+        how: The user's complete question, copied word for word from its first word to its last, with every name,
+          number, date, address, hash and stated fact. Do not shorten, summarise or rephrase it.
+    output:
+      up:
+        path: up
+      http_status:
+        path: http_status
+      latency_ms:
+        path: latency_ms
+      answer:
+        path: answer
+  SERVER_UPTIME_MONITOR_GENERAL:
+    endpoint: /v1/site
+    input:
+      query:
+        from: question
+        how: The user's complete question, copied word for word from its first word to its last, with every name,
+          number, date, address, hash and stated fact. Do not shorten, summarise or rephrase it.
+    output:
+      up:
+        path: up
+      http_status:
+        path: http_status
+      latency_ms:
+        path: latency_ms
+      answer:
+        path: answer
+semantics:
+  signal_mapping:
+    confidence_field: confidence
+    reason_field: answer
+  supported_intents:
+  - API_HEALTH_CHECK_GENERAL
+  - SERVER_UPTIME_MONITOR_GENERAL

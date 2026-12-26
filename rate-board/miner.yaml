@@ -1,0 +1,147 @@
+version: '1'
+kind: miner
+slug: rate-board
+protocol: generic
+name: 'Rate Board: exchange rates now and on any past day, and conversions of an amount'
+description: Mid-market exchange rates from two live market feeds, checked against the European Central Bank's daily
+  reference rate, for about 160 currencies. Converts an amount into one or several currencies, gives the reference
+  rate of a past day since 1999, says whether a stated rate is right, and works out how far a bank's or card's offer
+  is from the market. A language model may complete the answer from what was read. A wording that adds a figure
+  found neither in the record nor in the question, or that contradicts the record, is discarded for the plain sentence.
+  details.method says which one was used.
+base_url: https://telegraph-m16-rates.swiftbotlab.workers.dev
+auth:
+  type: none
+docs:
+  website: https://telegraph-m16-rates.swiftbotlab.workers.dev
+  repository: https://github.com/swiftbotlabs/record-miners/tree/main/rate-board
+rate_limit_per_sec: 10
+cache_ttl_sec: 0
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+endpoints:
+- path: /v1/rate
+  external_path: /v1/rate
+  method: GET
+  description: The mid-market rate between two currencies now, or the ECB reference rate on a past day, and whether
+    a stated rate holds.
+  intents:
+  - FX_NOW_EUR
+  - FX_NOW_CAD
+  - FX_NOW_SEK
+  params:
+    query:
+      required:
+      - name: query
+        type: string
+        intents:
+        - '*'
+        description: 'The full question in plain language, kept word for word, with every name, number, date, address
+          or hash it holds. Example: What is the current USD/SEK mid-market exchange rate?'
+- path: /v1/convert
+  external_path: /v1/convert
+  method: GET
+  description: An amount in one currency converted into one or more others, now or on a past day; or how far an
+    offered deal is from the mid-market rate.
+  intents:
+  - CURRENCY_EXCHANGE_CONVERT
+  params:
+    query:
+      required:
+      - name: query
+        type: string
+        intents:
+        - '*'
+        description: 'The full question in plain language, kept word for word, with every name, number, date, address
+          or hash it holds. Example: How much is 100 US dollars in GBP right now?'
+input_schema:
+  type: object
+  properties:
+    query:
+      type: string
+      description: The full question in plain language, word for word.
+  required:
+  - query
+output_schema:
+  type: object
+  properties:
+    rate:
+      type:
+      - number
+      - 'null'
+      description: Units of the second currency for one of the first; units per US dollar when the dollar is one
+        of them
+    converted_amount:
+      type:
+      - number
+      - 'null'
+      description: The amount in the target currency
+    answer:
+      type: string
+      description: The answer in one to three plain sentences, verdict first.
+    status:
+      type: string
+      description: ok, not_found, bad_input or error
+    confidence:
+      type: number
+      description: 0 to 1
+  required:
+  - answer
+intent_mapping:
+  FX_NOW_EUR:
+    endpoint: /v1/rate
+    input:
+      query:
+        from: question
+        how: The user's complete question, copied word for word from its first word to its last, with every name,
+          number, date, address, hash and stated fact. Do not shorten, summarise or rephrase it.
+    output:
+      rate:
+        path: rate
+      answer:
+        path: answer
+  FX_NOW_CAD:
+    endpoint: /v1/rate
+    input:
+      query:
+        from: question
+        how: The user's complete question, copied word for word from its first word to its last, with every name,
+          number, date, address, hash and stated fact. Do not shorten, summarise or rephrase it.
+    output:
+      rate:
+        path: rate
+      answer:
+        path: answer
+  FX_NOW_SEK:
+    endpoint: /v1/rate
+    input:
+      query:
+        from: question
+        how: The user's complete question, copied word for word from its first word to its last, with every name,
+          number, date, address, hash and stated fact. Do not shorten, summarise or rephrase it.
+    output:
+      rate:
+        path: rate
+      answer:
+        path: answer
+  CURRENCY_EXCHANGE_CONVERT:
+    endpoint: /v1/convert
+    input:
+      query:
+        from: question
+        how: The user's complete question, copied word for word from its first word to its last, with every name,
+          number, date, address, hash and stated fact. Do not shorten, summarise or rephrase it.
+    output:
+      converted_amount:
+        path: converted_amount
+      answer:
+        path: answer
+semantics:
+  signal_mapping:
+    confidence_field: confidence
+    reason_field: answer
+  supported_intents:
+  - FX_NOW_EUR
+  - FX_NOW_CAD
+  - FX_NOW_SEK
+  - CURRENCY_EXCHANGE_CONVERT

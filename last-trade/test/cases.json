@@ -1,0 +1,62 @@
+{
+ "cases": [
+  {
+   "route": "/v1/share",
+   "query": "What is the current share price of AAPL in US dollars?",
+   "must": [
+    "Apple Inc",
+    "AAPL",
+    "\\$\\d"
+   ]
+  },
+  {
+   "route": "/v1/share",
+   "query": "What is the current share price of BHP on the ASX in Australian dollars?",
+   "must": [
+    "ASX: BHP",
+    "A\\$\\d"
+   ]
+  },
+  {
+   "route": "/v1/share",
+   "query": "Compare MSFT and AMZN",
+   "must": [
+    "MSFT \\$",
+    "AMZN \\$"
+   ]
+  },
+  {
+   "route": "/v1/share",
+   "query": "Is Nvidia above 900 dollars?",
+   "must": [
+    "^No"
+   ]
+  },
+  {
+   "route": "/v1/share",
+   "query": "What is OpenAI's share price?",
+   "must": [
+    "No share called \"OpenAI\""
+   ],
+   "status": "not_found"
+  },
+  {
+   "route": "/v1/share",
+   "query": "How much is a Costco share?",
+   "must": [
+    "COST"
+   ]
+  }
+ ],
+ "changed": [
+  {
+   "route": "/v1/share",
+   "query": "What is the current share price of BHP on the ASX in Australian dollars?",
+   "from": "\"priceLast\":5",
+   "to": "\"priceLast\":95",
+   "must": [
+    "A\\$95"
+   ]
+  }
+ ]
+}

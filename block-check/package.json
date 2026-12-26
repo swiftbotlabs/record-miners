@@ -1,0 +1,1 @@
+{"type": "module", "private": true, "name": "block-check", "scripts": {"test": "node --test test/*.test.mjs"}}

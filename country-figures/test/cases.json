@@ -1,0 +1,130 @@
+{
+ "cases": [
+  {
+   "route": "/v1/figure",
+   "query": "What is the federal funds target range?",
+   "must": [
+    "target range is \\d"
+   ]
+  },
+  {
+   "route": "/v1/figure",
+   "query": "What was the unemployment rate in Germany in 2022?",
+   "must": [
+    "3\\.14%",
+    "Germany",
+    "2022"
+   ]
+  },
+  {
+   "route": "/v1/figure",
+   "query": "Which had higher unemployment in 2023, Spain or Greece?",
+   "must": [
+    "^Spain",
+    "12\\.18%"
+   ]
+  },
+  {
+   "route": "/v1/figure",
+   "query": "Did Argentina's inflation exceed 200% in 2024?",
+   "must": [
+    "^Yes",
+    "219\\.88%"
+   ]
+  },
+  {
+   "route": "/v1/figure",
+   "query": "What was the latest US CPI year-over-year print, and what is the current federal funds target range?",
+   "must": [
+    "target range",
+    "United States",
+    "twelve months"
+   ]
+  },
+  {
+   "route": "/v1/figure",
+   "query": "Euro area inflation now?",
+   "must": [
+    "euro area",
+    "Eurostat"
+   ]
+  },
+  {
+   "route": "/v1/figure",
+   "query": "What was Narnia's GDP in 2020?",
+   "must": [
+    "No country was named"
+   ],
+   "status": "bad_input"
+  },
+  {
+   "route": "/v1/figure",
+   "query": "Highest inflation in Turkey since 2000?",
+   "must": [
+    "2022",
+    "72\\.31%"
+   ]
+  },
+  {
+   "route": "/v1/figure",
+   "query": "Which jobless rate did Norway have in 1998, by World Bank numbers?",
+   "must": [
+    "^Unemployment rate in Norway was 3\\.74%"
+   ]
+  },
+  {
+   "route": "/v1/figure",
+   "query": "Newest trade share of GDP for Malta (NE.TRD.GNFS.ZS) and the year before it, please",
+   "must": [
+    "Malta was \\d\\d\\d",
+    "percentage points"
+   ]
+  },
+  {
+   "route": "/v1/figure",
+   "query": "In which year from 2008 to 2011 did the Danish economy grow least, going by Eurostat? List each year.",
+   "must": [
+    "lowest in 2009",
+    "By year: 2008",
+    "Eurostat"
+   ]
+  },
+  {
+   "route": "/v1/figure",
+   "query": "Change of Iceland's trade share of GDP, 2007 to 2009",
+   "must": [
+    "73\\.6%",
+    "89\\.0%",
+    "\\+15\\.38"
+   ]
+  },
+  {
+   "route": "/v1/figure",
+   "query": "Eritrea's GDP in 2015?",
+   "must": [
+    "no 2015 figure",
+    "2011"
+   ],
+   "status": "not_found"
+  },
+  {
+   "route": "/v1/figure",
+   "query": "What was the federal funds rate in September 2022?",
+   "must": [
+    "September 2022",
+    "target range"
+   ]
+  }
+ ],
+ "changed": [
+  {
+   "route": "/v1/figure",
+   "query": "What is the federal funds target range?",
+   "from": "\"targetRateFrom\": ",
+   "to": "\"targetRateFrom\": 1",
+   "must": [
+    "is 1\\d\\."
+   ]
+  }
+ ]
+}

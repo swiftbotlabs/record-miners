@@ -1,0 +1,103 @@
+version: '1'
+kind: miner
+slug: last-trade
+protocol: generic
+name: 'Last Trade: the latest price of a share listed in the United States or Australia'
+description: The last traded price of a share on the US exchanges in US dollars or on the ASX in Australian dollars,
+  by ticker or by company name, with the day of the trade and the change on the day. Compares several shares and
+  says whether a stated price holds. When a company is private or listed elsewhere, the reply says so and gives
+  no price. A language model may complete the answer from what was read. A wording that adds a figure found neither
+  in the record nor in the question, or that contradicts the record, is discarded for the plain sentence. details.method
+  says which one was used.
+base_url: https://telegraph-m18-shares.swiftbotlab.workers.dev
+auth:
+  type: none
+docs:
+  website: https://telegraph-m18-shares.swiftbotlab.workers.dev
+  repository: https://github.com/swiftbotlabs/record-miners/tree/main/last-trade
+rate_limit_per_sec: 10
+cache_ttl_sec: 0
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+endpoints:
+- path: /v1/share
+  external_path: /v1/share
+  method: GET
+  description: The last trade of a US or ASX share by ticker or name, with its day and the change; several shares
+    side by side.
+  intents:
+  - STOCK_PRICE_US_EQUITY
+  - STOCK_PRICE_ASX_EQUITY
+  params:
+    query:
+      required:
+      - name: query
+        type: string
+        intents:
+        - '*'
+        description: 'The full question in plain language, kept word for word, with every name, number, date, address
+          or hash it holds. Example: What is the current share price of BHP on the ASX in Australian dollars?'
+input_schema:
+  type: object
+  properties:
+    query:
+      type: string
+      description: The full question in plain language, word for word.
+  required:
+  - query
+output_schema:
+  type: object
+  properties:
+    price_usd:
+      type:
+      - number
+      - 'null'
+      description: Last traded price in US dollars
+    price_aud:
+      type:
+      - number
+      - 'null'
+      description: Last traded price in Australian dollars
+    answer:
+      type: string
+      description: The answer in one to three plain sentences, verdict first.
+    status:
+      type: string
+      description: ok, not_found, bad_input or error
+    confidence:
+      type: number
+      description: 0 to 1
+  required:
+  - answer
+intent_mapping:
+  STOCK_PRICE_US_EQUITY:
+    endpoint: /v1/share
+    input:
+      query:
+        from: question
+        how: The user's complete question, copied word for word from its first word to its last, with every name,
+          number, date, address, hash and stated fact. Do not shorten, summarise or rephrase it.
+    output:
+      price_usd:
+        path: price_usd
+      answer:
+        path: answer
+  STOCK_PRICE_ASX_EQUITY:
+    endpoint: /v1/share
+    input:
+      query:
+        from: question
+        how: The user's complete question, copied word for word from its first word to its last, with every name,
+          number, date, address, hash and stated fact. Do not shorten, summarise or rephrase it.
+    output:
+      price_aud:
+        path: price_aud
+      answer:
+        path: answer
+semantics:
+  signal_mapping:
+    confidence_field: confidence
+    reason_field: answer
+  supported_intents:
+  - STOCK_PRICE_US_EQUITY
+  - STOCK_PRICE_ASX_EQUITY

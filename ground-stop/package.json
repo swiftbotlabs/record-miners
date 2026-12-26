@@ -1,0 +1,1 @@
+{"type": "module", "private": true, "name": "ground-stop", "scripts": {"test": "node --test test/*.test.mjs"}}

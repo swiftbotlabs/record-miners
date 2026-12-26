@@ -1,0 +1,99 @@
+version: '1'
+kind: miner
+slug: ground-stop
+protocol: generic
+name: 'Ground Stop: is an airport disrupted right now, why, and by how much?'
+description: Ground stops, ground delay programs, arrival and departure delays, closures and de-icing at US airports
+  as the Federal Aviation Administration lists them at this minute, with the cause and the average delay, and the
+  weather observed at the airport. Tells a real closure from a restriction for small aircraft. For airports abroad
+  it gives the weather only and says that the FAA list does not reach there. It never guesses about a single flight.
+  A language model may complete the answer from what was read. A wording that adds a figure found neither in the
+  record nor in the question, or that contradicts the record, is discarded for the plain sentence. details.method
+  says which one was used.
+base_url: https://telegraph-m24-airport.swiftbotlab.workers.dev
+auth:
+  type: none
+docs:
+  website: https://telegraph-m24-airport.swiftbotlab.workers.dev
+  repository: https://github.com/swiftbotlabs/record-miners/tree/main/ground-stop
+rate_limit_per_sec: 10
+cache_ttl_sec: 0
+circuit_threshold: 5
+circuit_cooldown_seconds: 30
+endpoints:
+- path: /v1/airport
+  external_path: /v1/airport
+  method: GET
+  description: Disruption at one or more US airports now, or at any US airport, with cause and delay; the weather
+    at airports abroad.
+  intents:
+  - TRAVEL_DISRUPTION_GENERAL
+  params:
+    query:
+      required:
+      - name: query
+        type: string
+        intents:
+        - '*'
+        description: 'The full question in plain language, kept word for word, with every name, number, date, address
+          or hash it holds. Example: Is there an FAA ground stop at ATL?'
+input_schema:
+  type: object
+  properties:
+    query:
+      type: string
+      description: The full question in plain language, word for word.
+  required:
+  - query
+output_schema:
+  type: object
+  properties:
+    route_or_flight:
+      type:
+      - string
+      - 'null'
+      description: The airport, route or flight asked about
+    disrupted:
+      type:
+      - boolean
+      - 'null'
+      description: Whether the FAA lists a stop, a delay or a full closure; null outside the United States
+    delay_minutes:
+      type:
+      - number
+      - 'null'
+      description: Average or highest delay listed, in minutes
+    answer:
+      type: string
+      description: The answer in one to three plain sentences, verdict first.
+    status:
+      type: string
+      description: ok, not_found, bad_input or error
+    confidence:
+      type: number
+      description: 0 to 1
+  required:
+  - answer
+intent_mapping:
+  TRAVEL_DISRUPTION_GENERAL:
+    endpoint: /v1/airport
+    input:
+      query:
+        from: question
+        how: The user's complete question, copied word for word from its first word to its last, with every name,
+          number, date, address, hash and stated fact. Do not shorten, summarise or rephrase it.
+    output:
+      route_or_flight:
+        path: route_or_flight
+      disrupted:
+        path: disrupted
+      delay_minutes:
+        path: delay_minutes
+      answer:
+        path: answer
+semantics:
+  signal_mapping:
+    confidence_field: confidence
+    reason_field: answer
+  supported_intents:
+  - TRAVEL_DISRUPTION_GENERAL

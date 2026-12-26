@@ -1,0 +1,64 @@
+{
+ "cases": [
+  {
+   "route": "/v1/ip",
+   "query": "Where is the IP address 193.0.6.139 located?",
+   "must": [
+    "Amsterdam",
+    "Netherlands",
+    "AS3333"
+   ]
+  },
+  {
+   "route": "/v1/ip",
+   "query": "Where is the IP address 8.8.8.8 located?",
+   "must": [
+    "Google Public DNS",
+    "United States",
+    "many cities"
+   ]
+  },
+  {
+   "route": "/v1/ip",
+   "query": "Is 133.11.0.1 in Japan?",
+   "must": [
+    "^Yes",
+    "Japan"
+   ]
+  },
+  {
+   "route": "/v1/ip",
+   "query": "192.168.0.4 location?",
+   "must": [
+    "private address"
+   ]
+  },
+  {
+   "route": "/v1/ip",
+   "query": "location of 300.1.2.3",
+   "must": [
+    "not a valid IP address"
+   ],
+   "status": "bad_input"
+  },
+  {
+   "route": "/v1/ip",
+   "query": "Where is 2a00:1450:4001:81b::200e?",
+   "must": [
+    "Germany",
+    "Google"
+   ]
+  }
+ ],
+ "changed": [
+  {
+   "route": "/v1/ip",
+   "query": "Is 133.11.0.1 in Japan?",
+   "from": "\"JP\"",
+   "to": "\"KR\"",
+   "must": [
+    "^No"
+   ]
+  }
+ ]
+}

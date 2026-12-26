@@ -1,0 +1,65 @@
+{
+ "bundled": true,
+ "cases": [
+  {
+   "route": "/v1/api",
+   "query": "Does https://jsonplaceholder.typicode.com/todos/1 return 200 and valid JSON with userId and title?",
+   "must": [
+    "^Yes",
+    "valid JSON",
+    "title"
+   ]
+  },
+  {
+   "route": "/v1/api",
+   "query": "Is http://localhost:8000/health up?",
+   "must": [
+    "was not checked"
+   ],
+   "status": "bad_input"
+  },
+  {
+   "route": "/v1/site",
+   "query": "Is example.com up right now?",
+   "must": [
+    "^Yes",
+    "HTTP 200"
+   ]
+  },
+  {
+   "route": "/v1/site",
+   "query": "Out of 1,440 checks, 7 failed. Does that meet 99.5%?",
+   "must": [
+    "^Yes",
+    "99\\.514%"
+   ]
+  },
+  {
+   "route": "/v1/site",
+   "query": "Service was down 50 minutes in 30 days, target 99.9%?",
+   "must": [
+    "^No",
+    "43\\.2"
+   ]
+  },
+  {
+   "route": "/v1/site",
+   "query": "How much downtime does 99.95% allow per month?",
+   "must": [
+    "21\\.6 minutes"
+   ]
+  }
+ ],
+ "changed": [
+  {
+   "route": "/v1/api",
+   "query": "Does https://jsonplaceholder.typicode.com/todos/1 return 200 and valid JSON with userId and title?",
+   "from": "\"title\"",
+   "to": "\"heading\"",
+   "must": [
+    "^No",
+    "Missing from the reply: .*title"
+   ]
+  }
+ ]
+}
