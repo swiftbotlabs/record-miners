@@ -6,7 +6,7 @@ import { MINER_YAML } from "./yaml.js";
 export { Budget } from "./budget.js"; // the daily limit on model calls
 export default makeWorker({
   terms: TERMS,
-  version: "1.0.0", title: "IP Place", color: "#3a4d8f", yaml: MINER_YAML,
+  version: "1.1.0", title: "IP Place", color: "#3a4d8f", yaml: MINER_YAML,
   lead: "Where is the address, whose network is it on, and do the sources agree?",
   routes: {
     "/v1/ip": { label: "Locate an address", read: readPlace, system: "You answer questions about where an IP address is. A location comes from databases and can be wrong at city level. A VPN, proxy or anycast address does not show where the user is." },

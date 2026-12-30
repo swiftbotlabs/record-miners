@@ -15,7 +15,7 @@ export function airports(t) {
   for (const m of t.matchAll(/\b([A-Z]{3})\b(?!\s?\d)/g)) if (!NOT.test(m[1]) && !h.some((x) => x.c === m[1]) && /\bairport|\bat\b|\bfrom\b|\bto\b|\binto\b|\bout of\b|delay|ground/i.test(t)) h.push({ c: m[1], us: true, guess: true, icao: icao(m[1]), at: m.index });
   const L = h.sort((a, b) => a.at - b.at).slice(0, 4); L.other = other; return L;
 }
-export const flightIn = (t) => t.match(/\b((?:[A-Z]{2}|[A-Z]\d|\d[A-Z]|[A-Z]{3})\s?\d{1,4})\b(?!\s*(?:UTC|GMT|Z|minutes|%))/)?.[1] || null;
+export const flightIn = (t) => t.replace(/\b(?:FEW|SCT|BKN|OVC|VV|RVR|TEMPO|PROB|QNH|RMK|BR|FG|RA|SN|TS|HZ)\s?\d{2,4}\b|\b[AQ]\d{4}\b/g, " ").match(/\b((?:[A-Z]{2}|[A-Z]\d|\d[A-Z]|[A-Z]{3})\s?\d{1,4})\b(?!\s*(?:UTC|GMT|Z|minutes|%))/)?.[1] || null;
 const mins = (x) => { const n = Number(String(x ?? "").match(/\d+/)?.[0]); return Number.isFinite(n) ? n : null; }, hm = (s) => { const m = String(s || "").match(/T(\d\d:\d\d)/); return m ? `${m[1]} UTC` : null; };
 export function eventsOf(a) { // one airport of the FAA list, as short facts
   const E = []; if (!a) return E; const g = a.groundStop, d = a.groundDelay, r = a.arrivalDelay, p = a.departureDelay, c = a.airportClosure, why = (x) => (x?.impactingCondition || x?.reason ? ` because of ${plain(x.impactingCondition || x.reason).toLowerCase()}` : "");

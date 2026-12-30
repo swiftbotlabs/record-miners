@@ -71,8 +71,12 @@ async function route(f, ip) {
   if (!/^[\d.]+\/\d+$/.test(x[1] || "") || !REGS[x[3]]) return ""; const on = /^\d{4}-\d\d-\d\d$/.test(x[4] || "") ? ` on ${x[4]}` : ""; return ` ${ip} is announced in the prefix ${x[1]} by AS${Number(x[0].split(" ")[0])}, and ${REGS[x[3]]} registered the block${on}${/^[A-Z]{2}$/.test(x[2]) ? ` for ${the(x[2])}` : ""}.`;
 }
 export async function readPlace(f, q, t) {
+  const own = (answer) => ({ status: "ok", final: true, own: true, source: "standard definitions, written into this service", fields: {}, record: {}, answer });
+  if (/\bloopback\b/i.test(t) && !/\d+\.\d+\.\d+\.\d+/.test(t)) return own("The loopback block is 127.0.0.0/8 in IPv4 (127.0.0.1 is the usual address) and the single address ::1/128 in IPv6. It means the machine itself, never leaves it and has no location.");
+  if (/\bwhy\b/i.test(t) && /\banycast\b/i.test(t)) return own("An anycast address such as 1.1.1.1 or 8.8.8.8 is announced from many cities at once, and routing takes each user to a nearby server, so no single city is right. Databases still have to give one point: some use the owner's registered address, some the place their own measurement reached, some an old record. That is why they disagree. The network and its owner are reliable, the city is not.");
   const r = await placeOf(f, q, t); if (r.status !== "ok" || !r.record?.ips) return r;
-  if (/\b(?:prefix|CIDR|RIR|registry|registr(?:ar|ation)|netblock|subnet)\b/i.test(t)) r.answer += (await Promise.all(r.record.ips.slice(0, 2).map((x) => route(f, x.ip)))).join("");
+  const reg = /\b(?:registry|registered|allocat\w+|RIR|WHOIS)\b[^?.]*\bcountry\b|\bcountry\b[^?.]*\b(?:registry|registered|allocat\w+|RIR|WHOIS|address block|this block|the block)\b|\bpublic allocation record\b/i.test(t); // the country of the registry is asked for, not the place of the machine: it comes first
+  if (reg || /\b(?:prefix|CIDR|RIR|registry|registr(?:ar|ation)|netblock|subnet)\b/i.test(t)) { const add = (await Promise.all(r.record.ips.slice(0, 2).map((x) => route(f, x.ip)))).join(""); r.answer = reg && add ? `${add.trim()} By geolocation, which can differ: ${r.answer}` : r.answer + add; }
   if (/\b(?:retrieval|access|lookup|check(?:ed)?) (?:date|day|time)\b|\bas of (?:when|which)\b|\bdate of (?:retrieval|access|lookup)\b/i.test(t)) r.answer += ` Read on ${new Date().toISOString().slice(0, 16).replace("T", " at ")} UTC.`; return r;
 }
 async function placeOf(f, q, t) {
